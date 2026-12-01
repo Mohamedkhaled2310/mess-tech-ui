@@ -4,8 +4,7 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import QueryProvider from '@/components/providers/QueryProvider';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import CartDrawer from '@/components/cart/CartDrawer';
-import CompareDrawer from '@/components/compare/CompareDrawer';
+import DrawersProvider from '@/components/layout/DrawersProvider';
 
 export const metadata: Metadata = {
   title: 'MESS TECH | متجر حلول وأنظمة الشبكات في مصر',
@@ -33,8 +32,7 @@ export default function RootLayout({
           <QueryProvider>
             <Navbar />
             <main className="flex-1">{children}</main>
-            <CartDrawer />
-            <CompareDrawer />
+            <DrawersProvider />
             <Footer />
           </QueryProvider>
         </LanguageProvider>

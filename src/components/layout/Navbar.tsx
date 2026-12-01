@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCartStore } from '@/stores/useCartStore';
 import { useCompareStore } from '@/stores/useCompareStore';
+import { useAuthStore } from '@/stores/useAuthStore';
 import {
   Search,
   ShoppingCart,
@@ -17,6 +18,7 @@ import {
   Layers,
   ShieldCheck,
   CheckCircle2,
+  User,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -25,9 +27,14 @@ export default function Navbar() {
   const toggleCart = useCartStore((state) => state.toggleCart);
   const compareCount = useCompareStore((state) => state.items.length);
   const toggleCompare = useCompareStore((state) => state.toggleCompare);
+  const { user, isAuthenticated, initAuth } = useAuthStore();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    initAuth();
+  }, [initAuth]);
 
   const navCategories = [
     { label: t('nav_home'), href: '/' },
@@ -115,8 +122,20 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Actions: Compare + Cart */}
+          {/* Actions: Account + Compare + Cart */}
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Account Button */}
+            <Link
+              href={isAuthenticated ? '/account/profile' : '/auth/login'}
+              className="p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-petrol-50 hover:text-petrol-700 transition-colors flex items-center gap-1.5"
+              title={isAuthenticated ? user?.fullName || 'حسابي' : 'تسجيل الدخول'}
+            >
+              <User className="w-5 h-5" />
+              <span className="hidden xl:inline text-xs font-semibold max-w-[100px] truncate">
+                {isAuthenticated ? user?.fullName?.split(' ')[0] || 'حسابي' : 'دخول'}
+              </span>
+            </Link>
+
             {/* Compare Button */}
             <button
               onClick={toggleCompare}

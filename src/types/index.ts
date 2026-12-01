@@ -10,7 +10,7 @@ export interface Product {
   };
   brand: string;
   model: string;
-  category: 'switches' | 'wifi' | 'storage' | 'ups' | 'attendance' | 'screens' | 'voip' | 'passive';
+  category: string;
   price: number;
   oldPrice?: number;
   discountPercent?: number;

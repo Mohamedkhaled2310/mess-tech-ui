@@ -1,20 +1,20 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockCategories } from '@/services/mockData';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-export default function CategoryBannerGrids() {
+function CategoryBannerGridsComponent() {
   const { locale, dir, t } = useLanguage();
 
   // Grid 1: Switches, WiFi, Storage
-  const grid1 = mockCategories.slice(0, 3);
+  const grid1 = React.useMemo(() => mockCategories.slice(0, 3), []);
   // Grid 2: UPS, Attendance, Screens
-  const grid2 = mockCategories.slice(3, 6);
+  const grid2 = React.useMemo(() => mockCategories.slice(3, 6), []);
 
-  const renderBannerCard = (cat: typeof mockCategories[0]) => (
+  const renderBannerCard = (cat: (typeof mockCategories)[0]) => (
     <div
       key={cat.id}
       className="group relative rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-subtle hover:shadow-hover transition-all duration-300 flex flex-col"
@@ -24,6 +24,8 @@ export default function CategoryBannerGrids() {
         <img
           src={cat.image}
           alt={cat.title[locale]}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-petrol-950/60 via-transparent to-transparent" />
@@ -49,9 +51,9 @@ export default function CategoryBannerGrids() {
         >
           <span>{t('shopNow')}</span>
           {dir === 'rtl' ? (
-            <ArrowLeft className="w-3.5 h-3.5 group-hover/btn:-translate-x-1 transition-transform" />
+            <ArrowLeft className="w-4 h-4 group-hover/btn:-translate-x-1 transition-transform" />
           ) : (
-            <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
           )}
         </Link>
       </div>
@@ -73,13 +75,15 @@ export default function CategoryBannerGrids() {
 
       {/* Grid 1: Switches / WiFi / Storage */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {grid1.map((cat) => renderBannerCard(cat))}
+        {grid1.map(renderBannerCard)}
       </div>
 
       {/* Grid 2: UPS / Attendance / Screens */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {grid2.map((cat) => renderBannerCard(cat))}
+        {grid2.map(renderBannerCard)}
       </div>
     </section>
   );
 }
+
+export default memo(CategoryBannerGridsComponent);

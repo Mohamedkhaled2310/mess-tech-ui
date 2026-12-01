@@ -1,11 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockBrands } from '@/services/mockData';
 import { Award } from 'lucide-react';
 
-export default function BrandsRibbon() {
+function BrandsRibbonComponent() {
   const { t } = useLanguage();
 
   return (
@@ -41,3 +41,5 @@ export default function BrandsRibbon() {
     </section>
   );
 }
+
+export default memo(BrandsRibbonComponent);

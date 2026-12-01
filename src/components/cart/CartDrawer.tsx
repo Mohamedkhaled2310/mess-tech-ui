@@ -7,15 +7,17 @@ import { useCartStore } from '@/stores/useCartStore';
 import { formatPrice } from '@/lib/utils';
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 
-export default function CartDrawer() {
+function CartDrawerContent() {
   const { locale, dir, t } = useLanguage();
-  const { items, isOpen, closeCart, updateQuantity, removeItem, getSubtotal } = useCartStore();
+  const items = useCartStore((state) => state.items);
+  const closeCart = useCartStore((state) => state.closeCart);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const getSubtotal = useCartStore((state) => state.getSubtotal);
 
   const subtotal = getSubtotal();
   const freeShippingThreshold = 10000;
   const progressToFree = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -26,7 +28,11 @@ export default function CartDrawer() {
       />
 
       {/* Drawer */}
-      <div className={`absolute inset-y-0 ${dir === 'rtl' ? 'left-0' : 'right-0'} max-w-md w-full bg-white shadow-2xl flex flex-col z-10 animate-in slide-in-from-start duration-200`}>
+      <div
+        className={`absolute inset-y-0 ${
+          dir === 'rtl' ? 'left-0' : 'right-0'
+        } max-w-md w-full bg-white shadow-2xl flex flex-col z-10 animate-in slide-in-from-start duration-200`}
+      >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-petrol-800 text-white">
           <div className="flex items-center gap-2">
@@ -39,7 +45,7 @@ export default function CartDrawer() {
 
           <button
             onClick={closeCart}
-            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-petrol-700 transition-colors"
+            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-petrol-700 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -70,7 +76,7 @@ export default function CartDrawer() {
               <p className="text-xs text-slate-500 max-w-xs">{t('cartEmptyDesc')}</p>
               <button
                 onClick={closeCart}
-                className="mt-3 px-5 py-2.5 rounded-xl bg-petrol-700 hover:bg-petrol-800 text-white font-bold text-xs"
+                className="mt-3 px-5 py-2.5 rounded-xl bg-petrol-700 hover:bg-petrol-800 text-white font-bold text-xs cursor-pointer"
               >
                 {t('startShopping')}
               </button>
@@ -98,26 +104,26 @@ export default function CartDrawer() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">
                     {item.product.model}
                   </span>
-                  <span className="text-xs font-black text-petrol-700 font-mono">
+                  <span className="font-mono font-bold text-xs text-petrol-900">
                     {formatPrice(item.product.price, locale)}
                   </span>
                 </div>
 
-                {/* Quantity Controls */}
-                <div className="flex items-center gap-1.5">
+                {/* Counter & Delete */}
+                <div className="flex flex-col items-end gap-2 shrink-0">
                   <div className="flex items-center border border-slate-200 rounded-lg bg-white">
                     <button
                       onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                      className="p-1 text-slate-500 hover:text-petrol-700"
+                      className="p-1 text-slate-500 hover:text-petrol-700 cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="px-2 text-xs font-bold font-mono text-slate-800">
+                    <span className="w-6 text-center text-xs font-mono font-bold">
                       {item.quantity}
                     </span>
                     <button
                       onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                      className="p-1 text-slate-500 hover:text-petrol-700"
+                      className="p-1 text-slate-500 hover:text-petrol-700 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
@@ -125,7 +131,7 @@ export default function CartDrawer() {
 
                   <button
                     onClick={() => removeItem(item.product.id)}
-                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors"
+                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -172,4 +178,11 @@ export default function CartDrawer() {
       </div>
     </div>
   );
+}
+
+// Outer component subscribes ONLY to isOpen. When closed, zero re-renders occur on cart updates!
+export default function CartDrawer() {
+  const isOpen = useCartStore((state) => state.isOpen);
+  if (!isOpen) return null;
+  return <CartDrawerContent />;
 }

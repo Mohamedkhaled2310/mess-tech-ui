@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockHeroBanners } from '@/services/mockData';
 import { ChevronRight, ChevronLeft, ArrowRight, ArrowLeft } from 'lucide-react';
@@ -10,10 +9,23 @@ import { ChevronRight, ChevronLeft, ArrowRight, ArrowLeft } from 'lucide-react';
 export default function HeroCarousel() {
   const { locale, dir } = useLanguage();
   const [current, setCurrent] = useState(0);
+  // Hidden slides sit in the viewport (opacity-0), so native lazy-loading would fetch every banner up front.
+  // Only load slides that have been shown, plus the next one shortly before it can appear.
+  const [loaded, setLoaded] = useState<Set<number>>(() => new Set([0]));
 
-  // Auto slide every 5 seconds
+  useEffect(() => {
+    setLoaded((prev) => (prev.has(current) ? prev : new Set(prev).add(current)));
+    const next = (current + 1) % mockHeroBanners.length;
+    const preload = setTimeout(() => {
+      setLoaded((prev) => (prev.has(next) ? prev : new Set(prev).add(next)));
+    }, 2500);
+    return () => clearTimeout(preload);
+  }, [current]);
+
+  // Auto slide every 5.5s, paused when tab is inactive to avoid background CPU & rendering
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       setCurrent((prev) => (prev + 1) % mockHeroBanners.length);
     }, 5500);
     return () => clearInterval(timer);
@@ -27,8 +39,6 @@ export default function HeroCarousel() {
     setCurrent((prev) => (prev + 1) % mockHeroBanners.length);
   };
 
-  const currentBanner = mockHeroBanners[current];
-
   return (
     <div className="relative w-full overflow-hidden bg-slate-900 group">
       {/* Slide Image Container */}
@@ -40,13 +50,17 @@ export default function HeroCarousel() {
               index === current ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
-            {/* Banner Image */}
+            {/* Banner Image with LCP priority on first slide */}
             <div className="relative w-full h-full">
-              <img
-                src={banner.image}
-                alt={banner.title[locale]}
-                className="w-full h-full object-cover object-center"
-              />
+              {loaded.has(index) && (
+                <img
+                  src={banner.image}
+                  alt={banner.title[locale]}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  className="w-full h-full object-cover object-center"
+                />
+              )}
               {/* Soft Gradient Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-petrol-950/70 via-transparent to-transparent md:bg-gradient-to-r md:from-petrol-950/80 md:via-petrol-900/30 md:to-transparent" />
             </div>
@@ -59,7 +73,7 @@ export default function HeroCarousel() {
                     {banner.tag[locale]}
                   </span>
 
-                  <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-white leading-tight drop-shadow-md">
+                  <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black leading-tight tracking-tight drop-shadow-sm">
                     {banner.title[locale]}
                   </h1>
 
@@ -70,10 +84,14 @@ export default function HeroCarousel() {
                   <div className="pt-2">
                     <Link
                       href={banner.link}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-petrol-600 hover:bg-petrol-700 text-white font-bold text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-petrol-950 font-black text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all duration-200 active:scale-95"
                     >
-                      <span>{banner.ctaText[locale]}</span>
-                      {dir === 'rtl' ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                      <span>تصفح الأجهزة والعروض</span>
+                      {dir === 'rtl' ? (
+                        <ArrowLeft className="w-4 h-4 text-petrol-950" />
+                      ) : (
+                        <ArrowRight className="w-4 h-4 text-petrol-950" />
+                      )}
                     </Link>
                   </div>
                 </div>
@@ -83,35 +101,36 @@ export default function HeroCarousel() {
         ))}
       </div>
 
-      {/* Navigation Arrows */}
+      {/* Nav Arrows */}
       <button
-        onClick={dir === 'rtl' ? nextSlide : prevSlide}
-        className="absolute top-1/2 -translate-y-1/2 start-4 z-30 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-petrol-900 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
-        aria-label="Previous Slide"
+        type="button"
+        onClick={prevSlide}
+        className="absolute top-1/2 -translate-y-1/2 start-3 z-30 p-2.5 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+        aria-label="Previous slide"
       >
-        <ChevronRight className="w-5 h-5" />
+        <ChevronRight className="w-5 h-5 rtl:rotate-180" />
       </button>
 
       <button
-        onClick={dir === 'rtl' ? prevSlide : nextSlide}
-        className="absolute top-1/2 -translate-y-1/2 end-4 z-30 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-petrol-900 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
-        aria-label="Next Slide"
+        type="button"
+        onClick={nextSlide}
+        className="absolute top-1/2 -translate-y-1/2 end-3 z-30 p-2.5 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+        aria-label="Next slide"
       >
-        <ChevronLeft className="w-5 h-5" />
+        <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
       </button>
 
-      {/* Slide Indicators / Dots */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+      {/* Dots Indicator */}
+      <div className="absolute bottom-4 start-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
         {mockHeroBanners.map((_, index) => (
           <button
             key={index}
+            type="button"
             onClick={() => setCurrent(index)}
-            className={`transition-all ${
-              index === current
-                ? 'w-7 h-2.5 bg-sky-400 rounded-full'
-                : 'w-2.5 h-2.5 bg-white/60 hover:bg-white rounded-full'
+            className={`h-2 rounded-full transition-all cursor-pointer ${
+              index === current ? 'w-8 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/70'
             }`}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={`Slide ${index + 1}`}
           />
         ))}
       </div>

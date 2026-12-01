@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCartStore } from '@/stores/useCartStore';
@@ -21,6 +21,9 @@ export default function FlashDeals() {
 
   useEffect(() => {
     const timer = setInterval(() => {
+      // Don't trigger re-renders if tab is hidden
+      if (typeof document !== 'undefined' && document.hidden) return;
+
       setTimeLeft((prev) => {
         if (prev.seconds > 0) {
           return { ...prev, seconds: prev.seconds - 1 };
@@ -36,7 +39,9 @@ export default function FlashDeals() {
   }, []);
 
   // Pick first 2 items with highest discount
-  const dealProducts = mockProducts.filter((p) => p.discountPercent && p.discountPercent > 10).slice(0, 2);
+  const dealProducts = React.useMemo(() => {
+    return mockProducts.filter((p) => p.discountPercent && p.discountPercent > 10).slice(0, 2);
+  }, []);
 
   return (
     <section className="py-8 bg-gradient-to-r from-petrol-900 via-petrol-800 to-petrol-900 text-white border-y border-petrol-700">
@@ -57,17 +62,23 @@ export default function FlashDeals() {
             <Clock className="w-5 h-5 text-amber-400" />
             <div className="flex items-center gap-2 font-mono font-bold text-sm">
               <div className="bg-petrol-950/80 px-3 py-1.5 rounded-lg border border-petrol-700 text-center min-w-[48px]">
-                <span className="text-lg text-amber-300 block leading-tight">{String(timeLeft.hours).padStart(2, '0')}</span>
+                <span className="text-lg text-amber-300 block leading-tight">
+                  {String(timeLeft.hours).padStart(2, '0')}
+                </span>
                 <span className="text-[9px] text-slate-400 uppercase">Hours</span>
               </div>
               <span className="text-amber-400 font-bold">:</span>
               <div className="bg-petrol-950/80 px-3 py-1.5 rounded-lg border border-petrol-700 text-center min-w-[48px]">
-                <span className="text-lg text-amber-300 block leading-tight">{String(timeLeft.minutes).padStart(2, '0')}</span>
+                <span className="text-lg text-amber-300 block leading-tight">
+                  {String(timeLeft.minutes).padStart(2, '0')}
+                </span>
                 <span className="text-[9px] text-slate-400 uppercase">Mins</span>
               </div>
               <span className="text-amber-400 font-bold">:</span>
               <div className="bg-petrol-950/80 px-3 py-1.5 rounded-lg border border-petrol-700 text-center min-w-[48px]">
-                <span className="text-lg text-amber-300 block leading-tight">{String(timeLeft.seconds).padStart(2, '0')}</span>
+                <span className="text-lg text-amber-300 block leading-tight">
+                  {String(timeLeft.seconds).padStart(2, '0')}
+                </span>
                 <span className="text-[9px] text-slate-400 uppercase">Secs</span>
               </div>
             </div>
@@ -109,10 +120,11 @@ export default function FlashDeals() {
 
                 <div className="pt-2">
                   <button
-                    onClick={() => addItem(p, 1)}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-petrol-700 hover:bg-petrol-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+                    type="button"
+                    onClick={() => addItem(p)}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-petrol-800 hover:bg-petrol-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
                   >
-                    <ShoppingCart className="w-4 h-4 text-sky-300" />
+                    <ShoppingCart className="w-4 h-4 text-amber-400" />
                     <span>{t('addToCart')}</span>
                   </button>
                 </div>

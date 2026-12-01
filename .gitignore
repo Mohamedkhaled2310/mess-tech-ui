@@ -25,3 +25,11 @@ Desktop.ini
 
 # MacOS
 .DS_Store
+/test-results/
+/playwright-report/
+
+# Backend (separate repo: MesStore-back)
+/MesStore-back/
+
+# TypeScript build info
+*.tsbuildinfo

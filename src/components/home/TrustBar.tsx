@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Banknote, Truck, ShieldCheck, RefreshCw } from 'lucide-react';
 
-export default function TrustBar() {
+function TrustBarComponent() {
   const { t } = useLanguage();
 
   const trustItems = [
@@ -48,8 +48,8 @@ export default function TrustBar() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-bold text-sm text-petrol-900 leading-snug">{item.title}</h4>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-petrol-50 text-petrol-700 border border-petrol-200">
+                  <h4 className="font-extrabold text-sm text-petrol-950">{item.title}</h4>
+                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-petrol-100 text-petrol-800">
                     {item.badge}
                   </span>
                 </div>
@@ -62,3 +62,5 @@ export default function TrustBar() {
     </section>
   );
 }
+
+export default memo(TrustBarComponent);
